@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Outer glowing vinyl ring -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M54,22 A32,32 0 1,1 53.99,22 Z"
+        android:strokeWidth="2.4">
+        <aapt:attr name="android:strokeColor">
+            <gradient
+                android:endX="86"
+                android:endY="86"
+                android:startX="22"
+                android:startY="22"
+                android:type="linear">
+                <item android:color="#A78BFA" android:offset="0.0" />
+                <item android:color="#5DE1E8" android:offset="1.0" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Inner disc -->
+    <path android:pathData="M54,28 A26,26 0 1,1 53.99,28 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:endX="80"
+                android:endY="80"
+                android:startX="28"
+                android:startY="28"
+                android:type="linear">
+                <item android:color="#7955E9" android:offset="0.0" />
+                <item android:color="#31A9B7" android:offset="1.0" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Crisp musical note -->
+    <path
+        android:fillColor="#F5F3FF"
+        android:pathData="M58,38 L58,58.5 C56.7,57.8 55.2,57.5 53.5,57.8 C50.5,58.3 48.4,60.8 48.9,63.5 C49.4,66.2 52.3,68.0 55.3,67.5 C58.0,67.0 60.0,64.8 60.0,62.3 L60.0,45.5 L68.0,43.8 L68.0,55.5 C66.7,54.8 65.2,54.5 63.5,54.8 C60.5,55.3 58.4,57.8 58.9,60.5 C59.4,63.2 62.3,65.0 65.3,64.5 C68.0,64.0 70.0,61.8 70.0,59.3 L70.0,36.0 L58,38 Z" />
+</vector>
