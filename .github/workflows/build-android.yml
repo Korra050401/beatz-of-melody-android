@@ -25,6 +25,11 @@ jobs:
           java-version: '21'
           cache: gradle
 
+      - name: Ensure Android 17 SDK (API 37) is installed
+        run: |
+          SDKMANAGER="$(find "$ANDROID_HOME/cmdline-tools" -name sdkmanager | sort -V | tail -n 1)"
+          yes | "$SDKMANAGER" "platforms;android-37.0" "build-tools;37.0.0" >/dev/null || true
+
       - name: Grant execute permission for gradlew
         run: chmod +x gradlew
 

@@ -27,7 +27,7 @@ Die offizielle, native Android-Hörer-App für **Beatz of Melody** (`https://bea
 - **Audio:** AndroidX Media3 (`media3-exoplayer`, `media3-session`)
 - **Netzwerk:** OkHttp 4 (mit Session-CookieJar für CSRF-Schutz) + Kotlinx Serialization
 - **Bilder:** Coil Compose
-- **Min SDK:** Android 8.0 (API 26) · **Target SDK:** Android 15 (API 35)
+- **Min SDK:** Android 13 (API 33) · **Target & Compile SDK:** Android 17 (API 37)
 
 ## Lokal bauen
 
