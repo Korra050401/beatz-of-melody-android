@@ -272,13 +272,18 @@ class BomViewModel(application: Application) : AndroidViewModel(application) {
             api.fetchSchedule()
                 .onSuccess { res ->
                     val todayIdx = res.days.indexOfFirst { it.isToday }.coerceAtLeast(0)
+                    val notice = when {
+                        !res.available && !res.error.isNullOrBlank() -> res.error
+                        !res.available -> "Sendeplan ist aktuell nicht verfügbar."
+                        else -> null
+                    }
                     _scheduleState.update {
                         it.copy(
                             days = res.days,
                             selectedDayIndex = it.selectedDayIndex.coerceIn(0, (res.days.size - 1).coerceAtLeast(0))
                                 .let { current -> if (it.days.isEmpty()) todayIdx else current },
                             isLoading = false,
-                            error = null
+                            error = notice
                         )
                     }
                 }
@@ -303,11 +308,16 @@ class BomViewModel(application: Application) : AndroidViewModel(application) {
             _teamState.update { it.copy(isLoading = true, error = null) }
             api.fetchTeam()
                 .onSuccess { res ->
+                    val notice = when {
+                        !res.available && !res.error.isNullOrBlank() -> res.error
+                        !res.available -> "Team-Profile sind aktuell nicht verfügbar."
+                        else -> null
+                    }
                     _teamState.update {
                         it.copy(
                             members = res.members,
                             isLoading = false,
-                            error = null
+                            error = notice
                         )
                     }
                 }
@@ -331,7 +341,11 @@ class BomViewModel(application: Application) : AndroidViewModel(application) {
             api.fetchMusicRequestStatus()
                 .onSuccess { status ->
                     _musicRequestState.update {
-                        it.copy(status = status, isLoading = false)
+                        it.copy(
+                            status = status,
+                            isLoading = false,
+                            feedbackError = if (!status.available) status.error else null
+                        )
                     }
                 }
                 .onFailure {
@@ -413,7 +427,8 @@ class BomViewModel(application: Application) : AndroidViewModel(application) {
                         it.copy(
                             csrf = res.csrf,
                             roles = res.roles.ifEmpty { it.roles },
-                            isLoading = false
+                            isLoading = false,
+                            feedbackError = if (!res.available) res.error else null
                         )
                     }
                 }

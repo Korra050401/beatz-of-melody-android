@@ -107,11 +107,14 @@ fun ScheduleScreen(
         ) {
             if (selectedDay == null && !state.isLoading) {
                 Box(
-                    modifier = Modifier.fillMaxSize(),
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(24.dp),
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
-                        text = "Sendeplan wird geladen…",
+                        text = state.error ?: "Aktuell ist kein Sendeplan verfügbar. Ziehe nach unten zum Aktualisieren.",
+                        style = MaterialTheme.typography.bodyMedium,
                         color = BomColors.TextSecondary
                     )
                 }

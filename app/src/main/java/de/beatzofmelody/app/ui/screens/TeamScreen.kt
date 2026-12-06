@@ -147,9 +147,14 @@ fun TeamScreen(
                                     modifier = Modifier.size(36.dp)
                                 )
                                 Text(
-                                    text = "Team-Profile werden geladen",
+                                    text = if (state.error != null) "Team aktuell nicht abrufbar" else "Noch keine Team-Profile sichtbar",
                                     style = MaterialTheme.typography.titleMedium,
                                     color = BomColors.TextPrimary
+                                )
+                                Text(
+                                    text = state.error ?: "Ziehe nach unten zum Aktualisieren.",
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = BomColors.TextSecondary
                                 )
                             }
                         }

@@ -45,11 +45,13 @@ data class ChatPostResponse(
 @Serializable
 data class MusicRequestStatusResponse(
     val available: Boolean = false,
+    val maintenance: Boolean = false,
     @SerialName("is_live") val isLive: Boolean = false,
     @SerialName("accept_music_requests") val acceptMusicRequests: Boolean = false,
     @SerialName("show_title") val showTitle: String = "",
     val moderator: String = "",
-    val csrf: String = ""
+    val csrf: String = "",
+    val error: String? = null
 )
 
 @Serializable
@@ -83,7 +85,9 @@ data class ScheduleDay(
 @Serializable
 data class PublicScheduleResponse(
     val available: Boolean = false,
-    val days: List<ScheduleDay> = emptyList()
+    val maintenance: Boolean = false,
+    val days: List<ScheduleDay> = emptyList(),
+    val error: String? = null
 )
 
 @Serializable
@@ -98,14 +102,18 @@ data class TeamMember(
 @Serializable
 data class PublicTeamResponse(
     val available: Boolean = false,
-    val members: List<TeamMember> = emptyList()
+    val maintenance: Boolean = false,
+    val members: List<TeamMember> = emptyList(),
+    val error: String? = null
 )
 
 @Serializable
 data class ApplicationInitResponse(
     val available: Boolean = false,
+    val maintenance: Boolean = false,
     val csrf: String = "",
-    val roles: List<String> = listOf("Moderator", "Kinder-Moderator", "Sonstiges")
+    val roles: List<String> = listOf("Moderator", "Kinder-Moderator", "Sonstiges"),
+    val error: String? = null
 )
 
 @Serializable
