@@ -23,6 +23,7 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.CalendarMonth
@@ -97,7 +98,7 @@ fun BomApp(
             containerColor = Color.Transparent,
             contentWindowInsets = WindowInsets.statusBars,
             bottomBar = {
-                Column(
+                Box(
                     modifier = Modifier
                         .fillMaxWidth()
                         .background(
@@ -109,29 +110,36 @@ fun BomApp(
                                 )
                             )
                         )
-                        .navigationBarsPadding()
-                        .padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 10.dp),
-                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                        .navigationBarsPadding(),
+                    contentAlignment = Alignment.Center
                 ) {
-                    AnimatedVisibility(
-                        visible = showMiniPlayer,
-                        enter = slideInVertically { it / 2 } + fadeIn(),
-                        exit = slideOutVertically { it / 2 } + fadeOut()
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .widthIn(max = 560.dp)
+                            .padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 10.dp),
+                        verticalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
-                        FloatingMiniPlayer(
-                            songTitle = miniTitle,
-                            songArtist = miniArtist,
-                            isPlaying = playerState.isPlaying,
-                            isBuffering = playerState.isBuffering,
-                            onTogglePlay = viewModel::togglePlayStop,
-                            onOpenRadio = { viewModel.selectTab(BomTab.RADIO) }
+                        AnimatedVisibility(
+                            visible = showMiniPlayer,
+                            enter = slideInVertically { it / 2 } + fadeIn(),
+                            exit = slideOutVertically { it / 2 } + fadeOut()
+                        ) {
+                            FloatingMiniPlayer(
+                                songTitle = miniTitle,
+                                songArtist = miniArtist,
+                                isPlaying = playerState.isPlaying,
+                                isBuffering = playerState.isBuffering,
+                                onTogglePlay = viewModel::togglePlayStop,
+                                onOpenRadio = { viewModel.selectTab(BomTab.RADIO) }
+                            )
+                        }
+
+                        FloatingBottomNavBar(
+                            activeTab = activeTab,
+                            onSelectTab = viewModel::selectTab
                         )
                     }
-
-                    FloatingBottomNavBar(
-                        activeTab = activeTab,
-                        onSelectTab = viewModel::selectTab
-                    )
                 }
             }
         ) { innerPadding ->

@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
@@ -77,99 +78,104 @@ fun TeamScreen(
         )
     }
 
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(top = 12.dp)
+    Box(
+        modifier = Modifier.fillMaxSize(),
+        contentAlignment = Alignment.TopCenter
     ) {
-        Column(modifier = Modifier.padding(horizontal = 20.dp)) {
-            Text(
-                text = "DIE STIMMEN HINTER DEM STREAM",
-                style = MaterialTheme.typography.labelMedium,
-                color = BomColors.NeonCyan
-            )
-            Text(
-                text = "Unser Team",
-                style = MaterialTheme.typography.headlineMedium,
-                color = BomColors.TextPrimary
-            )
-        }
-
-        Spacer(modifier = Modifier.height(14.dp))
-
-        state.error?.let { err ->
-            Box(modifier = Modifier.padding(horizontal = 20.dp, vertical = 6.dp)) {
-                FeedbackBanner(text = err, isError = true)
-            }
-        }
-
-        PullToRefreshBox(
-            isRefreshing = state.isLoading,
-            onRefresh = onRefresh,
+        Column(
             modifier = Modifier
-                .weight(1f)
-                .fillMaxWidth()
+                .fillMaxSize()
+                .widthIn(max = 1040.dp)
+                .padding(top = 12.dp)
         ) {
-            LazyVerticalGrid(
-                columns = GridCells.Fixed(2),
-                contentPadding = PaddingValues(
-                    start = 20.dp,
-                    end = 20.dp,
-                    top = 4.dp,
-                    bottom = bottomContentPadding.calculateBottomPadding() + 24.dp
-                ),
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
-                modifier = Modifier.fillMaxSize()
-            ) {
-                // Cosmic Apply CTA Banner
-                item(span = { GridItemSpan(2) }) {
-                    ApplyCtaCard(onClick = onOpenApply)
-                }
+            Column(modifier = Modifier.padding(horizontal = 20.dp)) {
+                Text(
+                    text = "DIE STIMMEN HINTER DEM STREAM",
+                    style = MaterialTheme.typography.labelMedium,
+                    color = BomColors.NeonCyan
+                )
+                Text(
+                    text = "Unser Team",
+                    style = MaterialTheme.typography.headlineMedium,
+                    color = BomColors.TextPrimary
+                )
+            }
 
-                if (state.members.isEmpty() && !state.isLoading) {
-                    item(span = { GridItemSpan(2) }) {
-                        GlassCard(
-                            modifier = Modifier.fillMaxWidth(),
-                            cornerRadius = 22.dp
-                        ) {
-                            Column(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(24.dp),
-                                horizontalAlignment = Alignment.CenterHorizontally,
-                                verticalArrangement = Arrangement.spacedBy(8.dp)
+            Spacer(modifier = Modifier.height(14.dp))
+
+            state.error?.let { err ->
+                Box(modifier = Modifier.padding(horizontal = 20.dp, vertical = 6.dp)) {
+                    FeedbackBanner(text = err, isError = true)
+                }
+            }
+
+            PullToRefreshBox(
+                isRefreshing = state.isLoading,
+                onRefresh = onRefresh,
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxWidth()
+            ) {
+                LazyVerticalGrid(
+                    columns = GridCells.Adaptive(minSize = 156.dp),
+                    contentPadding = PaddingValues(
+                        start = 20.dp,
+                        end = 20.dp,
+                        top = 4.dp,
+                        bottom = bottomContentPadding.calculateBottomPadding() + 24.dp
+                    ),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                    modifier = Modifier.fillMaxSize()
+                ) {
+                    // Cosmic Apply CTA Banner
+                    item(span = { GridItemSpan(maxLineSpan) }) {
+                        ApplyCtaCard(onClick = onOpenApply)
+                    }
+
+                    if (state.members.isEmpty() && !state.isLoading) {
+                        item(span = { GridItemSpan(maxLineSpan) }) {
+                            GlassCard(
+                                modifier = Modifier.fillMaxWidth(),
+                                cornerRadius = 22.dp
                             ) {
-                                Icon(
-                                    imageVector = Icons.Rounded.Groups,
-                                    contentDescription = null,
-                                    tint = BomColors.ElectricViolet,
-                                    modifier = Modifier.size(36.dp)
-                                )
-                                Text(
-                                    text = if (state.error != null) "Team aktuell nicht abrufbar" else "Noch keine Team-Profile sichtbar",
-                                    style = MaterialTheme.typography.titleMedium,
-                                    color = BomColors.TextPrimary
-                                )
-                                Text(
-                                    text = state.error ?: "Ziehe nach unten zum Aktualisieren.",
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    color = BomColors.TextSecondary
-                                )
+                                Column(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(24.dp),
+                                    horizontalAlignment = Alignment.CenterHorizontally,
+                                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Rounded.Groups,
+                                        contentDescription = null,
+                                        tint = BomColors.ElectricViolet,
+                                        modifier = Modifier.size(36.dp)
+                                    )
+                                    Text(
+                                        text = if (state.error != null) "Team aktuell nicht abrufbar" else "Noch keine Team-Profile sichtbar",
+                                        style = MaterialTheme.typography.titleMedium,
+                                        color = BomColors.TextPrimary
+                                    )
+                                    Text(
+                                        text = state.error ?: "Ziehe nach unten zum Aktualisieren.",
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        color = BomColors.TextSecondary
+                                    )
+                                }
                             }
                         }
+                    } else {
+                        items(state.members, key = { it.id }) { member ->
+                            TeamMemberCard(
+                                member = member,
+                                onClick = { selectedMember = member }
+                            )
+                        }
                     }
-                } else {
-                    items(state.members, key = { it.id }) { member ->
-                        TeamMemberCard(
-                            member = member,
-                            onClick = { selectedMember = member }
-                        )
-                    }
-                }
 
-                // Legal Links Footer
-                item(span = { GridItemSpan(2) }) {
+                    // Legal Links Footer
+                    item(span = { GridItemSpan(maxLineSpan) }) {
                     Spacer(modifier = Modifier.height(6.dp))
                     Row(
                         modifier = Modifier.fillMaxWidth(),
@@ -196,7 +202,8 @@ fun TeamScreen(
                                 )
                                 context.startActivity(intent)
                             }
-                        )
+                            )
+                        }
                     }
                 }
             }
@@ -294,6 +301,7 @@ private fun TeamMemberCard(
         ) {
             Box(
                 modifier = Modifier
+                    .widthIn(max = 180.dp)
                     .fillMaxWidth()
                     .aspectRatio(1f)
                     .clip(RoundedCornerShape(16.dp))

@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -81,14 +82,19 @@ fun RadioScreen(
         else -> "24/7 Webradio Live-Stream"
     }
 
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .verticalScroll(rememberScrollState())
-            .padding(horizontal = 20.dp)
-            .padding(top = 12.dp, bottom = bottomContentPadding.calculateBottomPadding() + 20.dp),
-        horizontalAlignment = Alignment.CenterHorizontally
+    Box(
+        modifier = Modifier.fillMaxSize(),
+        contentAlignment = Alignment.TopCenter
     ) {
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .widthIn(max = 560.dp)
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = 20.dp)
+                .padding(top = 12.dp, bottom = bottomContentPadding.calculateBottomPadding() + 20.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
         // Top Brand Header
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -440,6 +446,7 @@ fun RadioScreen(
                     )
                 }
             }
+        }
         }
     }
 }
