@@ -31,13 +31,32 @@ Die offizielle, native Android-Hörer-App für **Beatz of Melody** (`https://bea
 
 ## Lokal bauen
 
+### Debug-APK
 ```bash
 ./gradlew assembleDebug
 ```
+Ausgabe: `app/build/outputs/apk/debug/app-debug.apk`
 
-Die fertige APK liegt danach unter:
-`app/build/outputs/apk/debug/app-debug.apk`
+### Signierte Release-APK & Play-Store-AAB
+Erstelle eine git-ignorierte `keystore.properties` im Projekt-Root (niemals committen!) oder setze die Umgebungsvariablen `ANDROID_KEYSTORE_PATH`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS` und `ANDROID_KEY_PASSWORD`:
 
-## Automatischer APK-Build (GitHub Actions)
+```properties
+storeFile=/pfad/zu/beatz-of-melody-release.jks
+storePassword=DEIN_PASSWORT
+keyAlias=bom-release
+keyPassword=DEIN_PASSWORT
+```
 
-Jeder Push auf `main` baut automatisch eine installierbare Debug-APK über `.github/workflows/build-android.yml` und lädt sie als **GitHub Actions Artifact** (`beatz-of-melody-debug-apk`) hoch.
+Danach bauen:
+```bash
+./gradlew assembleRelease bundleRelease
+```
+Ausgaben:
+- Signierte APK: `app/build/outputs/apk/release/app-release.apk`
+- Signierte Play-Store-AAB: `app/build/outputs/bundle/release/app-release.aab`
+
+## Automatische Builds (GitHub Actions)
+
+- **Debug-Build (`.github/workflows/build-android.yml`):** Baut bei jedem Push auf `main` eine Debug-APK (`beatz-of-melody-debug-apk`).
+- **Signierter Release-Build (`.github/workflows/release-android.yml`):** Baut bei jedem Git-Tag (`v*`, z. B. `v1.0.0`) oder manuellem Start eine **signierte Release-APK** + **Play-Store-AAB** und veröffentlicht bei Tags automatisch ein **GitHub Release** mit direktem APK-Download.
+  Erforderliche GitHub-Secrets: `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`.

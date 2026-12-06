@@ -1,5 +1,5 @@
 # Keep Kotlinx Serialization models
--keepattributes *Annotation*, InnerClasses
+-keepattributes *Annotation*, InnerClasses, Signature
 -dontnote kotlinx.serialization.AnnotationsKt
 -keepclassmembers class kotlinx.serialization.json.** {
     *** Companion;
@@ -14,3 +14,8 @@
 -keepclasseswithmembers class de.beatzofmelody.app.data.model.** {
     kotlinx.serialization.KSerializer serializer(...);
 }
+
+# OkHttp optional platform integrations
+-dontwarn org.bouncycastle.**
+-dontwarn org.conscrypt.**
+-dontwarn org.openjsse.**
