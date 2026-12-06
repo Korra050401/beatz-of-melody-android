@@ -9,6 +9,7 @@ import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -47,17 +48,20 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import de.beatzofmelody.app.R
 import de.beatzofmelody.app.ui.theme.BomColors
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin
 
 /**
- * Animated cosmic aurora background matching Beatz of Melody's dark neon identity.
+ * Beatz of Melody background artwork with a dark readable scrim and subtle animated aurora glow.
  */
 @Composable
 fun CosmicAuroraBackground(
@@ -84,91 +88,97 @@ fun CosmicAuroraBackground(
         label = "auroraPulse"
     )
 
-    val intensity = if (isPlaying) 1.0f else 0.65f
+    val intensity = if (isPlaying) 0.72f else 0.42f
 
-    Canvas(
+    Box(
         modifier = modifier
             .fillMaxSize()
             .background(BomColors.Background)
     ) {
-        val w = size.width
-        val h = size.height
-
-        // Top-left deep violet orb
-        val orb1Center = Offset(
-            x = w * (0.18f + 0.08f * cos(drift)),
-            y = h * (0.14f + 0.05f * sin(drift))
-        )
-        drawCircle(
-            brush = Brush.radialGradient(
-                colors = listOf(
-                    BomColors.DeepViolet.copy(alpha = 0.34f * intensity),
-                    BomColors.DeepViolet.copy(alpha = 0.09f * intensity),
-                    Color.Transparent
-                ),
-                center = orb1Center,
-                radius = w * 0.72f * pulse
-            ),
-            radius = w * 0.72f * pulse,
-            center = orb1Center
+        Image(
+            painter = painterResource(id = R.drawable.bom_background),
+            contentDescription = null,
+            contentScale = ContentScale.Crop,
+            alignment = Alignment.Center,
+            modifier = Modifier.fillMaxSize()
         )
 
-        // Top-right neon cyan orb
-        val orb2Center = Offset(
-            x = w * (0.86f + 0.07f * sin(drift * 0.8f)),
-            y = h * (0.24f + 0.06f * cos(drift * 0.8f))
-        )
-        drawCircle(
-            brush = Brush.radialGradient(
-                colors = listOf(
-                    BomColors.NeonCyan.copy(alpha = 0.22f * intensity),
-                    BomColors.NeonCyan.copy(alpha = 0.05f * intensity),
-                    Color.Transparent
-                ),
-                center = orb2Center,
-                radius = w * 0.62f
-            ),
-            radius = w * 0.62f,
-            center = orb2Center
+        // Dark vertical gradient scrim matching the website for crisp text readability
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(
+                    Brush.verticalGradient(
+                        colors = listOf(
+                            BomColors.Background.copy(alpha = 0.64f),
+                            BomColors.Background.copy(alpha = 0.74f),
+                            BomColors.Background.copy(alpha = 0.88f)
+                        )
+                    )
+                )
         )
 
-        // Bottom magenta-violet glow
-        val orb3Center = Offset(
-            x = w * (0.50f + 0.12f * cos(drift * 0.6f + 1.4f)),
-            y = h * (0.86f + 0.04f * sin(drift * 0.6f))
-        )
-        drawCircle(
-            brush = Brush.radialGradient(
-                colors = listOf(
-                    BomColors.MagentaPink.copy(alpha = 0.18f * intensity),
-                    BomColors.ElectricViolet.copy(alpha = 0.06f * intensity),
-                    Color.Transparent
-                ),
-                center = orb3Center,
-                radius = w * 0.75f
-            ),
-            radius = w * 0.75f,
-            center = orb3Center
-        )
+        Canvas(modifier = Modifier.fillMaxSize()) {
+            val w = size.width
+            val h = size.height
 
-        // Subtle starlight dots
-        val stars = listOf(
-            Offset(0.12f, 0.08f) to 1.6f,
-            Offset(0.84f, 0.10f) to 1.9f,
-            Offset(0.67f, 0.19f) to 1.3f,
-            Offset(0.24f, 0.36f) to 1.5f,
-            Offset(0.91f, 0.44f) to 1.4f,
-            Offset(0.08f, 0.62f) to 1.8f,
-            Offset(0.76f, 0.71f) to 1.4f,
-            Offset(0.32f, 0.84f) to 1.6f
-        )
-        stars.forEachIndexed { idx, (pos, radiusDp) ->
-            val twinkle = 0.25f + 0.35f * (0.5f + 0.5f * sin(drift * 2f + idx * 1.1f))
-            drawCircle(
-                color = BomColors.TextPrimary.copy(alpha = twinkle),
-                radius = radiusDp.dp.toPx(),
-                center = Offset(w * pos.x, h * pos.y)
+            // Top-left deep violet orb
+            val orb1Center = Offset(
+                x = w * (0.18f + 0.08f * cos(drift)),
+                y = h * (0.14f + 0.05f * sin(drift))
             )
+            drawCircle(
+                brush = Brush.radialGradient(
+                    colors = listOf(
+                        BomColors.DeepViolet.copy(alpha = 0.28f * intensity),
+                        BomColors.DeepViolet.copy(alpha = 0.06f * intensity),
+                        Color.Transparent
+                    ),
+                    center = orb1Center,
+                    radius = w * 0.72f * pulse
+                ),
+                radius = w * 0.72f * pulse,
+                center = orb1Center
+            )
+
+            // Top-right neon cyan orb
+            val orb2Center = Offset(
+                x = w * (0.86f + 0.07f * sin(drift * 0.8f)),
+                y = h * (0.24f + 0.06f * cos(drift * 0.8f))
+            )
+            drawCircle(
+                brush = Brush.radialGradient(
+                    colors = listOf(
+                        BomColors.NeonCyan.copy(alpha = 0.18f * intensity),
+                        BomColors.NeonCyan.copy(alpha = 0.04f * intensity),
+                        Color.Transparent
+                    ),
+                    center = orb2Center,
+                    radius = w * 0.62f
+                ),
+                radius = w * 0.62f,
+                center = orb2Center
+            )
+
+            // Subtle starlight dots
+            val stars = listOf(
+                Offset(0.12f, 0.08f) to 1.6f,
+                Offset(0.84f, 0.10f) to 1.9f,
+                Offset(0.67f, 0.19f) to 1.3f,
+                Offset(0.24f, 0.36f) to 1.5f,
+                Offset(0.91f, 0.44f) to 1.4f,
+                Offset(0.08f, 0.62f) to 1.8f,
+                Offset(0.76f, 0.71f) to 1.4f,
+                Offset(0.32f, 0.84f) to 1.6f
+            )
+            stars.forEachIndexed { idx, (pos, radiusDp) ->
+                val twinkle = 0.20f + 0.30f * (0.5f + 0.5f * sin(drift * 2f + idx * 1.1f))
+                drawCircle(
+                    color = BomColors.TextPrimary.copy(alpha = twinkle),
+                    radius = radiusDp.dp.toPx(),
+                    center = Offset(w * pos.x, h * pos.y)
+                )
+            }
         }
     }
 }
