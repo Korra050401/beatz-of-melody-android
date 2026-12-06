@@ -35,8 +35,8 @@ android {
         applicationId = "de.beatzofmelody.app"
         minSdk = 33
         targetSdk = 37
-        versionCode = 3
-        versionName = "1.0.2"
+        versionCode = 4
+        versionName = "1.0.3"
 
         buildConfigField("String", "API_BASE_URL", "\"https://beatz-of-melody.de\"")
         buildConfigField("String", "STREAM_URL", "\"https://stream.beatz-of-melody.de/live.mp3\"")

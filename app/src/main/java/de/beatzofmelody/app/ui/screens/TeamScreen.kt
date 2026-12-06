@@ -24,7 +24,6 @@ import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.OpenInNew
@@ -301,20 +300,23 @@ private fun TeamMemberCard(
         ) {
             Box(
                 modifier = Modifier
-                    .widthIn(max = 180.dp)
+                    .widthIn(max = 156.dp)
                     .fillMaxWidth()
                     .aspectRatio(1f)
                     .clip(RoundedCornerShape(16.dp))
                     .background(BomColors.BackgroundDeep)
-                    .border(1.dp, BomColors.Border, RoundedCornerShape(16.dp)),
+                    .border(1.dp, BomColors.Border, RoundedCornerShape(16.dp))
+                    .padding(6.dp),
                 contentAlignment = Alignment.Center
             ) {
                 if (member.imageUrl.isNotBlank()) {
                     SubcomposeAsyncImage(
                         model = member.imageUrl,
                         contentDescription = member.displayName,
-                        contentScale = ContentScale.Crop,
-                        modifier = Modifier.fillMaxSize(),
+                        contentScale = ContentScale.Fit,
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .clip(RoundedCornerShape(12.dp)),
                         error = { MemberMonogram(member.displayName) },
                         loading = { MemberMonogram(member.displayName) }
                     )
@@ -407,17 +409,21 @@ private fun TeamMemberBioSheet(
         ) {
             Box(
                 modifier = Modifier
-                    .size(104.dp)
-                    .clip(CircleShape)
-                    .border(2.dp, BomColors.PrimaryGradient, CircleShape),
+                    .size(132.dp)
+                    .clip(RoundedCornerShape(20.dp))
+                    .background(BomColors.BackgroundDeep)
+                    .border(2.dp, BomColors.PrimaryGradient, RoundedCornerShape(20.dp))
+                    .padding(6.dp),
                 contentAlignment = Alignment.Center
             ) {
                 if (member.imageUrl.isNotBlank()) {
                     SubcomposeAsyncImage(
                         model = member.imageUrl,
                         contentDescription = member.displayName,
-                        contentScale = ContentScale.Crop,
-                        modifier = Modifier.fillMaxSize(),
+                        contentScale = ContentScale.Fit,
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .clip(RoundedCornerShape(14.dp)),
                         error = { MemberMonogram(member.displayName) }
                     )
                 } else {
