@@ -15,7 +15,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Verify signing secrets
         env:
@@ -29,11 +29,11 @@ jobs:
             exit 1
           fi
 
-      - name: Set up JDK 17
-        uses: actions/setup-java@v5
+      - name: Set up JDK 21
+        uses: actions/setup-java@v6
         with:
           distribution: temurin
-          java-version: '17'
+          java-version: '21'
           cache: gradle
 
       - name: Decode Release Keystore
@@ -63,14 +63,14 @@ jobs:
         run: rm -f "$RUNNER_TEMP/release-keystore.jks"
 
       - name: Upload Signed Release APK Artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: beatz-of-melody-release-apk
           path: app/build/outputs/apk/release/app-release.apk
           retention-days: 90
 
       - name: Upload Signed Play Store AAB Artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: beatz-of-melody-release-aab
           path: app/build/outputs/bundle/release/app-release.aab
