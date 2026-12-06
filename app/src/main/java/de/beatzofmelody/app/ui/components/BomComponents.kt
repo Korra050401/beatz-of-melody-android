@@ -348,7 +348,7 @@ fun CosmicRadioOrb(
     )
 
     Box(
-        modifier = modifier.size(236.dp),
+        modifier = modifier.size(212.dp),
         contentAlignment = Alignment.Center
     ) {
         Canvas(modifier = Modifier.fillMaxSize()) {

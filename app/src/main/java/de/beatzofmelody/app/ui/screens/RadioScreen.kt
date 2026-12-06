@@ -380,7 +380,7 @@ fun RadioScreen(
             }
         }
 
-        Spacer(modifier = Modifier.height(16.dp))
+        Spacer(modifier = Modifier.height(14.dp))
 
         // Musikwunsch Action Banner
         val requestsOpen = live.isLive && live.acceptMusicRequests
@@ -394,13 +394,13 @@ fun RadioScreen(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(16.dp),
+                    .padding(horizontal = 16.dp, vertical = 14.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Box(
                     modifier = Modifier
-                        .size(48.dp)
-                        .clip(RoundedCornerShape(16.dp))
+                        .size(46.dp)
+                        .clip(RoundedCornerShape(14.dp))
                         .background(
                             if (requestsOpen) BomColors.PrimaryGradient
                             else Brush.linearGradient(
@@ -413,13 +413,16 @@ fun RadioScreen(
                         imageVector = Icons.AutoMirrored.Rounded.QueueMusic,
                         contentDescription = null,
                         tint = if (requestsOpen) Color.White else BomColors.TextSecondary,
-                        modifier = Modifier.size(26.dp)
+                        modifier = Modifier.size(24.dp)
                     )
                 }
 
                 Spacer(modifier = Modifier.width(14.dp))
 
-                Column(modifier = Modifier.weight(1f)) {
+                Column(
+                    modifier = Modifier.weight(1f),
+                    verticalArrangement = Arrangement.spacedBy(2.dp)
+                ) {
                     Text(
                         text = "Musikwunsch senden",
                         style = MaterialTheme.typography.titleMedium,
@@ -428,9 +431,9 @@ fun RadioScreen(
                     )
                     Text(
                         text = if (requestsOpen) {
-                            "Wünsche dir jetzt deinen Lieblingssong direkt ins Studio"
+                            "Wünsche dir jetzt deinen Lieblingssong ins Studio"
                         } else {
-                            "Aktiv sobald ein Moderator live auf Sendung ist"
+                            "Aktiv bei moderierten Live-Sendungen"
                         },
                         style = MaterialTheme.typography.bodyMedium,
                         color = if (requestsOpen) BomColors.NeonCyan else BomColors.TextSecondary

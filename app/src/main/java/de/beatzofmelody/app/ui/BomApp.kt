@@ -15,13 +15,14 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.CalendarMonth
@@ -30,6 +31,7 @@ import androidx.compose.material.icons.rounded.Groups
 import androidx.compose.material.icons.rounded.Radio
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -40,6 +42,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -74,7 +77,6 @@ fun BomApp(
     var showApplySheet by rememberSaveable { mutableStateOf(false) }
 
     val showMiniPlayer = activeTab != BomTab.RADIO
-    val bottomPadding = PaddingValues(bottom = if (showMiniPlayer) 160.dp else 94.dp)
 
     val miniTitle = when {
         radioFeed.currentSong.available && radioFeed.currentSong.title.isNotBlank() -> radioFeed.currentSong.title
@@ -91,85 +93,98 @@ fun BomApp(
         // Animated cosmic aurora background across the whole app
         CosmicAuroraBackground(isPlaying = playerState.isPlaying)
 
-        // Main screen content
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .statusBarsPadding()
-        ) {
-            Crossfade(targetState = activeTab, label = "tabSwitch") { tab ->
-                when (tab) {
-                    BomTab.RADIO -> RadioScreen(
-                        playerState = playerState,
-                        radioFeed = radioFeed,
-                        bottomContentPadding = bottomPadding,
-                        onTogglePlayStop = viewModel::togglePlayStop,
-                        onVolumeChange = viewModel::setVolume,
-                        onToggleMute = viewModel::toggleMute,
-                        onRefresh = viewModel::refreshRadioNow,
-                        onOpenMusicRequest = {
-                            viewModel.prepareMusicRequestSheet()
-                            showMusicRequestSheet = true
-                        }
-                    )
+        Scaffold(
+            containerColor = Color.Transparent,
+            contentWindowInsets = WindowInsets.statusBars,
+            bottomBar = {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .background(
+                            Brush.verticalGradient(
+                                colors = listOf(
+                                    Color.Transparent,
+                                    BomColors.Background.copy(alpha = 0.85f),
+                                    BomColors.Background.copy(alpha = 0.98f)
+                                )
+                            )
+                        )
+                        .navigationBarsPadding()
+                        .padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 10.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    AnimatedVisibility(
+                        visible = showMiniPlayer,
+                        enter = slideInVertically { it / 2 } + fadeIn(),
+                        exit = slideOutVertically { it / 2 } + fadeOut()
+                    ) {
+                        FloatingMiniPlayer(
+                            songTitle = miniTitle,
+                            songArtist = miniArtist,
+                            isPlaying = playerState.isPlaying,
+                            isBuffering = playerState.isBuffering,
+                            onTogglePlay = viewModel::togglePlayStop,
+                            onOpenRadio = { viewModel.selectTab(BomTab.RADIO) }
+                        )
+                    }
 
-                    BomTab.CHAT -> ChatScreen(
-                        state = chatState,
-                        bottomContentPadding = bottomPadding,
-                        onRefresh = { viewModel.refreshChat(silent = false) },
-                        onUpdateNickname = viewModel::updateChatNickname,
-                        onSendMessage = viewModel::sendChatMessage,
-                        onClearError = viewModel::clearChatError
-                    )
-
-                    BomTab.SCHEDULE -> ScheduleScreen(
-                        state = scheduleState,
-                        bottomContentPadding = bottomPadding,
-                        onSelectDay = viewModel::selectScheduleDay,
-                        onRefresh = viewModel::refreshSchedule
-                    )
-
-                    BomTab.TEAM -> TeamScreen(
-                        state = teamState,
-                        bottomContentPadding = bottomPadding,
-                        onRefresh = viewModel::refreshTeam,
-                        onOpenApply = {
-                            viewModel.prepareApplicationSheet()
-                            showApplySheet = true
-                        }
+                    FloatingBottomNavBar(
+                        activeTab = activeTab,
+                        onSelectTab = viewModel::selectTab
                     )
                 }
             }
-        }
-
-        // Bottom Floating Chrome (Mini-Player + Floating Pill Nav Bar)
-        Column(
-            modifier = Modifier
-                .align(Alignment.BottomCenter)
-                .fillMaxWidth()
-                .navigationBarsPadding()
-                .padding(horizontal = 16.dp, vertical = 12.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp)
-        ) {
-            AnimatedVisibility(
-                visible = showMiniPlayer,
-                enter = slideInVertically { it / 2 } + fadeIn(),
-                exit = slideOutVertically { it / 2 } + fadeOut()
+        ) { innerPadding ->
+            // Screen content is cleanly bounded between status bar and bottom dock — zero overlap!
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(innerPadding)
             ) {
-                FloatingMiniPlayer(
-                    songTitle = miniTitle,
-                    songArtist = miniArtist,
-                    isPlaying = playerState.isPlaying,
-                    isBuffering = playerState.isBuffering,
-                    onTogglePlay = viewModel::togglePlayStop,
-                    onOpenRadio = { viewModel.selectTab(BomTab.RADIO) }
-                )
-            }
+                Crossfade(targetState = activeTab, label = "tabSwitch") { tab ->
+                    when (tab) {
+                        BomTab.RADIO -> RadioScreen(
+                            playerState = playerState,
+                            radioFeed = radioFeed,
+                            bottomContentPadding = PaddingValues(bottom = 8.dp),
+                            onTogglePlayStop = viewModel::togglePlayStop,
+                            onVolumeChange = viewModel::setVolume,
+                            onToggleMute = viewModel::toggleMute,
+                            onRefresh = viewModel::refreshRadioNow,
+                            onOpenMusicRequest = {
+                                viewModel.prepareMusicRequestSheet()
+                                showMusicRequestSheet = true
+                            }
+                        )
 
-            FloatingBottomNavBar(
-                activeTab = activeTab,
-                onSelectTab = viewModel::selectTab
-            )
+                        BomTab.CHAT -> ChatScreen(
+                            state = chatState,
+                            bottomContentPadding = innerPadding,
+                            onRefresh = { viewModel.refreshChat(silent = false) },
+                            onUpdateNickname = viewModel::updateChatNickname,
+                            onSendMessage = viewModel::sendChatMessage,
+                            onClearError = viewModel::clearChatError
+                        )
+
+                        BomTab.SCHEDULE -> ScheduleScreen(
+                            state = scheduleState,
+                            bottomContentPadding = PaddingValues(bottom = 8.dp),
+                            onSelectDay = viewModel::selectScheduleDay,
+                            onRefresh = viewModel::refreshSchedule
+                        )
+
+                        BomTab.TEAM -> TeamScreen(
+                            state = teamState,
+                            bottomContentPadding = PaddingValues(bottom = 8.dp),
+                            onRefresh = viewModel::refreshTeam,
+                            onOpenApply = {
+                                viewModel.prepareApplicationSheet()
+                                showApplySheet = true
+                            }
+                        )
+                    }
+                }
+            }
         }
     }
 
@@ -209,38 +224,53 @@ private fun FloatingBottomNavBar(
         NavDestination(BomTab.TEAM, "Team", Icons.Rounded.Groups)
     )
 
-    val pillShape = RoundedCornerShape(28.dp)
+    val outerShape = RoundedCornerShape(50)
+    val itemShape = RoundedCornerShape(50)
+
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(pillShape)
+            .shadow(
+                elevation = 16.dp,
+                shape = outerShape,
+                ambientColor = Color.Black,
+                spotColor = BomColors.DeepViolet.copy(alpha = 0.35f)
+            )
+            .clip(outerShape)
             .background(
                 Brush.verticalGradient(
                     colors = listOf(
-                        BomColors.SurfacePanelLight.copy(alpha = 0.94f),
-                        BomColors.SurfacePanel.copy(alpha = 0.98f)
+                        BomColors.SurfacePanelLight.copy(alpha = 0.96f),
+                        BomColors.SurfacePanel.copy(alpha = 0.99f)
                     )
                 )
             )
-            .border(1.dp, BomColors.GlassBorderGradient, pillShape)
-            .padding(horizontal = 8.dp, vertical = 8.dp),
-        horizontalArrangement = Arrangement.SpaceEvenly,
+            .border(1.dp, BomColors.GlassBorderGradient, outerShape)
+            .padding(horizontal = 6.dp, vertical = 6.dp),
+        horizontalArrangement = Arrangement.spacedBy(4.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         destinations.forEach { dest ->
             val selected = dest.tab == activeTab
-            val itemShape = RoundedCornerShape(20.dp)
             Column(
                 modifier = Modifier
                     .weight(1f)
                     .clip(itemShape)
                     .background(
-                        if (selected) BomColors.DeepViolet.copy(alpha = 0.32f)
-                        else Color.Transparent
+                        if (selected) {
+                            Brush.verticalGradient(
+                                colors = listOf(
+                                    BomColors.DeepViolet.copy(alpha = 0.42f),
+                                    BomColors.DeepViolet.copy(alpha = 0.24f)
+                                )
+                            )
+                        } else {
+                            Brush.verticalGradient(listOf(Color.Transparent, Color.Transparent))
+                        }
                     )
                     .border(
                         width = if (selected) 1.dp else 0.dp,
-                        color = if (selected) BomColors.ElectricViolet.copy(alpha = 0.45f) else Color.Transparent,
+                        color = if (selected) BomColors.ElectricViolet.copy(alpha = 0.5f) else Color.Transparent,
                         shape = itemShape
                     )
                     .clickable { onSelectTab(dest.tab) }
@@ -252,7 +282,7 @@ private fun FloatingBottomNavBar(
                     imageVector = dest.icon,
                     contentDescription = dest.label,
                     tint = if (selected) BomColors.NeonCyan else BomColors.TextMuted,
-                    modifier = Modifier.size(22.dp)
+                    modifier = Modifier.size(21.dp)
                 )
                 Spacer(modifier = Modifier.height(2.dp))
                 Text(
