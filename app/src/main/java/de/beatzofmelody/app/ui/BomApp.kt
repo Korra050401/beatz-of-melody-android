@@ -35,6 +35,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -58,6 +59,8 @@ import de.beatzofmelody.app.ui.screens.RadioScreen
 import de.beatzofmelody.app.ui.screens.ScheduleScreen
 import de.beatzofmelody.app.ui.screens.TeamScreen
 import de.beatzofmelody.app.ui.theme.BomColors
+import de.beatzofmelody.app.update.AppUpdater
+import de.beatzofmelody.app.update.UpdateDialog
 import de.beatzofmelody.app.viewmodel.BomTab
 import de.beatzofmelody.app.viewmodel.BomViewModel
 
@@ -90,7 +93,12 @@ fun BomApp(
         else -> "Live-Stream"
     }
 
+    LaunchedEffect(Unit) {
+        AppUpdater.checkForUpdates(silent = true)
+    }
+
     Box(modifier = Modifier.fillMaxSize()) {
+        UpdateDialog()
         // Animated cosmic aurora background across the whole app
         CosmicAuroraBackground(isPlaying = playerState.isPlaying)
 
