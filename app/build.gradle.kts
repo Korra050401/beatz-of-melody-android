@@ -35,14 +35,27 @@ android {
         applicationId = "de.beatzofmelody.app"
         minSdk = 33
         targetSdk = 37
-        versionCode = 9
-        versionName = "1.0.8"
+        versionCode = 10
+        versionName = "1.0.9"
 
         buildConfigField("String", "API_BASE_URL", "\"https://beatz-of-melody.de\"")
         buildConfigField("String", "STREAM_URL", "\"https://stream.beatz-of-melody.de/live.mp3\"")
 
         vectorDrawables {
             useSupportLibrary = true
+        }
+    }
+
+
+    flavorDimensions += "distribution"
+    productFlavors {
+        create("sideload") {
+            dimension = "distribution"
+            buildConfigField("boolean", "ENABLE_SELF_UPDATER", "true")
+        }
+        create("playstore") {
+            dimension = "distribution"
+            buildConfigField("boolean", "ENABLE_SELF_UPDATER", "false")
         }
     }
 
